@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NexusERP — Business Management System</title>
+<meta name="description" content="Full-featured ERP dashboard — Inventory, Sales, Accounting, HR & Payroll"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ============================================================
+   NEXUS ERP — DARK MODERN THEME
+   ============================================================ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:        #07070e;
+  --bg-s:      #0d0d18;
+  --bg-c:      #111120;
+  --bg-e:      #181828;
+  --bd:        #1e1e32;
+  --bd-h:      #282840;
+  --ac:        #7b6fff;
+  --ac-g:      rgba(123,111,255,.16);
+  --ac2:       #00dfa8;
+  --ac3:       #ff5f5f;
+  --ac4:       #ffc947;
+  --t1:        #f0f0fa;
+  --t2:        #7878a0;
+  --t3:        #3a3a58;
+  --ok:        #00dfa8;
+  --warn:      #ffc947;
+  --err:       #ff5f5f;
+  --r:         11px;
+  --sb:        224px;
+}
+
+html, body {
+  height:100%; background:var(--bg);
+  font-family:'DM Sans',sans-serif; color:var(--t1);
+  overflow:hidden;
+}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd-h);border-radius:4px}
+
+/* ====== LAYOUT ====== */
+#app { display:flex; height:100vh; overflow:hidden; }
+
+/* ====== SIDEBAR ====== */
+#sb {
+  width:var(--sb); min-width:var(--sb);
+  background:var(--bg-s); border-right:1px solid var(--bd);
+  display:flex; flex-direction:column;
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+  z-index:200; overflow-y:auto; overflow-x:hidden;
+}
+
+.sb-brand {
+  padding:20px 16px 18px;
+  border-bottom:1px solid var(--bd);
+  display:flex; align-items:center; gap:11px;
+  flex-shrink:0;
+}
+.sb-mark {
+  width:38px; height:38px; border-radius:10px;
+  background:linear-gradient(135deg, #7b6fff, #a78bfa);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-weight:900; font-size:18px; color:#fff;
+  box-shadow:0 0 24px rgba(123,111,255,.45); flex-shrink:0;
+}
+.sb-brandname { font-family:'Syne',sans-serif; font-weight:800; font-size:17px; letter-spacing:-.5px; line-height:1.1; }
+.sb-brandname b { color:var(--ac); font-weight:800; }
+.sb-ver { font-size:9px; color:var(--t3); font-family:'JetBrains Mono',monospace; letter-spacing:1.8px; margin-top:3px; }
+
+.sb-group { padding:16px 10px 4px; }
+.sb-grplbl {
+  font-size:9px; font-family:'JetBrains Mono',monospace; color:var(--t3);
+  letter-spacing:2.5px; text-transform:uppercase; padding:0 8px 9px;
+}
+.sb-link {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 11px; border-radius:9px; cursor:pointer;
+  font-size:13px; font-weight:500; color:var(--t2);
+  transition:all .14s; margin-bottom:1px;
+  border:1px solid transparent; position:relative;
+  user-select:none; white-space:nowrap;
+}
+.sb-link:hover { background:var(--bg-e); color:var(--t1); }
+.sb-link.active {
+  background:var(--ac-g); color:var(--t1);
+  border-color:rgba(123,111,255,.22);
+}
+.sb-link.active::before {
+  content:''; position:absolute; left:-1px; top:50%; transform:translateY(-50%);
+  width:3px; height:52%; background:var(--ac); border-radius:0 2px 2px 0;
+}
+.sb-link svg { width:15px; height:15px; flex-shrink:0; opacity:.8; }
+.sb-link.active svg { opacity:1; }
+.sb-pip {
+  margin-left:auto; font-size:9px; font-family:'JetBrains Mono',monospace;
+  padding:2px 7px; border-radius:20px; font-weight:700; flex-shrink:0;
+}
+.pip-w { background:var(--warn); color:#000; }
+.pip-e { background:var(--err); color:#fff; }
+.pip-a { background:var(--ac); color:#fff; }
+
+.sb-foot {
+  margin-top:auto; padding:14px; border-top:1px solid var(--bd); flex-shrink:0;
+}
+.sb-usercard {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 11px; background:var(--bg-e);
+  border-radius:10px; cursor:pointer; border:1px solid var(--bd);
+  transition:border-color .14s;
+}
+.sb-usercard:hover { border-color:var(--bd-h); }
+.sb-ava {
+  width:32px; height:32px; border-radius:8px;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:12px; flex-shrink:0;
+}
+.sb-un { font-size:12.5px; font-weight:600; line-height:1.2; }
+.sb-ur { font-size:10px; color:var(--t3); }
+
+/* ====== MAIN ====== */
+#main { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+
+/* topbar */
+#topbar {
+  height:56px; flex-shrink:0;
+  background:var(--bg-s); border-bottom:1px solid var(--bd);
+  display:flex; align-items:center; padding:0 22px; gap:12px;
+}
+#pg-title {
+  font-family:'Syne',sans-serif; font-weight:700; font-size:18px;
+  flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#pg-title span { font-size:13px; color:var(--t2); font-weight:400; font-family:'DM Sans',sans-serif; margin-left:7px; }
+#tb-clock { font-size:11px; color:var(--t3); font-family:'JetBrains Mono',monospace; white-space:nowrap; flex-shrink:0; }
+.tb-srch {
+  display:flex; align-items:center; gap:8px;
+  background:var(--bg-e); border:1px solid var(--bd);
+  border-radius:9px; padding:7px 13px; width:195px; flex-shrink:0;
+  transition:border-color .15s;
+}
+.tb-srch:focus-within { border-color:var(--ac); }
+.tb-srch input { background:none; border:none; outline:none; color:var(--t1); font-size:13px; width:100%; font-family:'DM Sans',sans-serif; }
+.tb-srch input::placeholder { color:var(--t3); }
+.tb-btn {
+  width:36px; height:36px; background:var(--bg-e);
+  border:1px solid var(--bd); border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--t2); position:relative;
+  transition:all .14s; flex-shrink:0;
+}
+.tb-btn:hover { border-color:var(--ac); color:var(--ac); }
+.tb-dot {
+  position:absolute; top:7px; right:7px;
+  width:7px; height:7px; background:var(--err);
+  border-radius:50%; border:2px solid var(--bg-s);
+}
+#ham-btn {
+  display:none; cursor:pointer;
+  background:var(--bg-e); border:1px solid var(--bd);
+  border-radius:8px; width:36px; height:36px;
+  align-items:center; justify-content:center; flex-shrink:0;
+}
+
+/* content */
+#content { flex:1; overflow-y:auto; padding:22px 24px; }
+
+/* overlay */
+#overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.65); z-index:190;
+}
+
+/* ====== SECTIONS ====== */
+.sec { display:none; animation:fadeUp .2s ease both; }
+.sec.on { display:block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(9px)} to{opacity:1;transform:translateY(0)} }
+
+/* ====== KPI ====== */
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin-bottom:18px; }
+.kpi {
+  background:var(--bg-c); border:1px solid var(--bd);
+  border-radius:var(--r); padding:17px 16px 14px;
+  position:relative; overflow:hidden; cursor:default;
+  transition:transform .15s, border-color .15s;
+}
+.kpi:hover { transform:translateY(-2px); border-color:var(--bd-h); }
+.kpi::after {
+  content:''; position:absolute; top:-24px; right:-24px;
+  width:95px; height:95px; border-radius:50%; opacity:.055;
+}
+.kpi.v::after{background:var(--ac)} .kpi.g::after{background:var(--ac2)}
+.kpi.r::after{background:var(--ac3)} .kpi.y::after{background:var(--ac4)}
+
+.kpi-ico {
+  position:absolute; top:14px; right:14px;
+  width:33px; height:33px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center; font-size:15px;
+}
+.kpi.v .kpi-ico{background:var(--ac-g)}
+.kpi.g .kpi-ico{background:rgba(0,223,168,.12)}
+.kpi.r .kpi-ico{background:rgba(255,95,95,.12)}
+.kpi.y .kpi-ico{background:rgba(255,201,71,.12)}
+
+.kpi-lbl {
+  font-size:9px; color:var(--t3); font-family:'JetBrains Mono',monospace;
+  letter-spacing:.9px; text-transform:uppercase; margin-bottom:8px;
+}
+.kpi-num { font-family:'Syne',sans-serif; font-size:25px; font-weight:800; letter-spacing:-1px; line-height:1; }
+.kpi-sub { font-size:11px; margin-top:5px; }
+.kpi-sub.up{color:var(--ok)} .kpi-sub.dn{color:var(--err)}
+
+/* ====== CARD ====== */
+.card {
+  background:var(--bg-c); border:1px solid var(--bd);
+  border-radius:var(--r); padding:17px;
+}
+.card-hd {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:15px; gap:8px;
+}
+.card-title { font-family:'Syne',sans-serif; font-weight:700; font-size:14px; }
+.card-link { font-size:11px; color:var(--ac); cursor:pointer; font-family:'JetBrains Mono',monospace; white-space:nowrap; flex-shrink:0; }
+.card-link:hover { text-decoration:underline; }
+
+/* ====== GRID HELPERS ====== */
+.g2  { display:grid; grid-template-columns:1fr 1fr;    gap:13px; margin-bottom:18px; }
+.g31 { display:grid; grid-template-columns:3fr 2fr;    gap:13px; margin-bottom:18px; }
+.g13 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:13px; margin-bottom:18px; }
+
+/* ====== TABLE ====== */
+.tscroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+thead th {
+  text-align:left; padding:8px 12px; color:var(--t3);
+  font-family:'JetBrains Mono',monospace; font-size:9px;
+  letter-spacing:1.2px; text-transform:uppercase;
+  border-bottom:1px solid var(--bd); font-weight:500;
+}
+tbody tr { border-bottom:1px solid var(--bd); transition:background .1s; }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:var(--bg-e); }
+td { padding:10px 12px; color:var(--t2); vertical-align:middle; }
+td.hi { color:var(--t1); font-weight:500; }
+td.pos { color:var(--ok); font-family:'JetBrains Mono',monospace; font-size:11px; }
+td.neg { color:var(--err); font-family:'JetBrains Mono',monospace; font-size:11px; }
+
+/* ====== BADGE ====== */
+.badge {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:3px 9px; border-radius:20px;
+  font-size:9.5px; font-weight:700; font-family:'JetBrains Mono',monospace;
+  letter-spacing:.3px;
+}
+.badge::before { content:''; width:4px; height:4px; border-radius:50%; }
+.b-g  { background:rgba(0,223,168,.12); color:var(--ok); }  .b-g::before  { background:var(--ok); }
+.b-r  { background:rgba(255,95,95,.12);  color:var(--err); } .b-r::before  { background:var(--err); }
+.b-y  { background:rgba(255,201,71,.12); color:var(--warn); }.b-y::before  { background:var(--warn); }
+.b-v  { background:var(--ac-g);          color:var(--ac); }  .b-v::before  { background:var(--ac); }
+.b-t2 { background:rgba(120,120,160,.12);color:var(--t2); }  .b-t2::before { background:var(--t2); }
+
+/* ====== PROGRESS ====== */
+.prog { margin-bottom:12px; }
+.prog:last-child { margin-bottom:0; }
+.prog-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:12.5px; }
+.prog-row .pct { font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--t2); }
+.prog-track { height:5px; background:var(--bg-e); border-radius:3px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:3px; width:0; transition:width 1.1s cubic-bezier(.34,1.1,.64,1); }
+
+/* ====== BAR CHART ====== */
+.bchart { display:flex; align-items:flex-end; gap:6px; }
+.bchart .bc-col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+.bchart .bc-bar { width:100%; border-radius:5px 5px 0 0; min-height:4px; cursor:pointer; transition:filter .15s; }
+.bchart .bc-bar:hover { filter:brightness(1.3); }
+.bchart .bc-bar.vc { background:linear-gradient(to top,var(--ac),rgba(123,111,255,.28)); }
+.bchart .bc-bar.gc { background:linear-gradient(to top,var(--ac2),rgba(0,223,168,.22)); }
+.bc-xlbls { display:flex; margin-top:6px; }
+.bc-xlbls span { flex:1; text-align:center; font-size:9px; color:var(--t3); font-family:'JetBrains Mono',monospace; }
+
+/* ====== ACTIVITY ====== */
+.aitem { display:flex; gap:11px; padding:10px 0; border-bottom:1px solid var(--bd); }
+.aitem:last-child { border-bottom:none; }
+.aitem-ic { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+.aitem-body { flex:1; min-width:0; }
+.aitem-ttl { font-size:12.5px; font-weight:500; color:var(--t1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.aitem-sub { font-size:11px; color:var(--t3); margin-top:2px; }
+.aitem-time { font-size:10px; color:var(--t3); font-family:'JetBrains Mono',monospace; white-space:nowrap; padding-top:3px; flex-shrink:0; }
+
+/* ====== DONUT ====== */
+.donut-wrap { display:flex; align-items:center; gap:18px; }
+.donut-leg { flex:1; }
+.dleg-item { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:12.5px; }
+.dleg-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.dleg-pct { margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t2); }
+
+/* ====== STAT PILLS ====== */
+.spills { display:flex; gap:10px; }
+.spill { flex:1; text-align:center; padding:12px 6px; background:var(--bg-e); border-radius:9px; border:1px solid var(--bd); }
+.spill-v { font-family:'Syne',sans-serif; font-weight:800; font-size:20px; }
+.spill-l { font-size:9px; color:var(--t3); margin-top:3px; font-family:'JetBrains Mono',monospace; letter-spacing:.5px; text-transform:uppercase; }
+
+/* ====== SUMMARY ROW ====== */
+.sum-row { display:flex; gap:12px; margin-bottom:18px; }
+.sum-card { flex:1; background:var(--bg-c); border:1px solid var(--bd); border-radius:var(--r); padding:15px 16px; display:flex; flex-direction:column; gap:4px; transition:border-color .14s; }
+.sum-card:hover { border-color:var(--bd-h); }
+.sum-lbl { font-size:10px; color:var(--t3); font-family:'JetBrains Mono',monospace; letter-spacing:.8px; text-transform:uppercase; }
+.sum-val { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; letter-spacing:-1px; }
+.sum-chg { font-size:11px; }
+.sum-chg.up{color:var(--ok)} .sum-chg.dn{color:var(--err)}
+
+/* ====== BUTTONS ====== */
+.btn { padding:7px 14px; border-radius:8px; font-size:12px; font-weight:500; cursor:pointer; border:1px solid var(--bd); background:var(--bg-e); color:var(--t1); font-family:'DM Sans',sans-serif; transition:all .14s; display:inline-flex; align-items:center; gap:5px; }
+.btn:hover { border-color:var(--bd-h); background:var(--bg-c); }
+.btn-pri { background:var(--ac); border-color:var(--ac); color:#fff; }
+.btn-pri:hover { filter:brightness(1.12); }
+.btn-sm { padding:5px 11px; font-size:11px; }
+
+/* ====== NOTIFICATION PANEL ====== */
+.notif-dot-count {
+  position:absolute; top:-4px; right:-4px; width:16px; height:16px;
+  background:var(--err); border-radius:50%; border:2px solid var(--bg-s);
+  font-size:9px; font-family:'JetBrains Mono',monospace; font-weight:700;
+  color:#fff; display:flex; align-items:center; justify-content:center;
+}
+
+/* ====== RESPONSIVE ====== */
+@media(max-width:1200px) { .kpis { grid-template-columns:repeat(2,1fr); } }
+@media(max-width:900px) {
+  #sb { position:fixed; left:0; top:0; bottom:0; transform:translateX(-100%); }
+  #sb.open { transform:translateX(0); }
+  #overlay.open { display:block; }
+  #ham-btn { display:flex; }
+  .g2,.g31,.g13 { grid-template-columns:1fr; }
+  .tb-srch,.tb-clock { display:none; }
+  .sum-row { flex-wrap:wrap; }
+  .sum-card { min-width:calc(50% - 6px); }
+}
+@media(max-width:540px) {
+  .kpis { grid-template-columns:1fr 1fr; }
+  #content { padding:14px; }
+  .spills { flex-wrap:wrap; }
+}
+</style>
+</head>
+<body>
+
+<div id="overlay" onclick="closeSB()"></div>
+
+<div id="app">
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<nav id="sb">
+  <div class="sb-brand">
+    <div class="sb-mark">N</div>
+    <div>
+      <div class="sb-brandname">Nexus<b>ERP</b></div>
+      <div class="sb-ver">v2.5 · ENTERPRISE</div>
+    </div>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-grplbl">Overview</div>
+    <div class="sb-link active" onclick="go('dash',this,'Dashboard','Overview')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke-width="2"/></svg>
+      <span>Dashboard</span>
+    </div>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-grplbl">Modules</div>
+    <div class="sb-link" onclick="go('inv',this,'Inventory','Stock Management')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M20 7H4a1 1 0 00-1 1v11a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1z"/><path stroke-width="2" d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+      <span>Inventory</span>
+      <span class="sb-pip pip-w">3</span>
+    </div>
+    <div class="sb-link" onclick="go('sales',this,'Sales &amp; Invoicing','Billing')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      <span>Sales &amp; Invoicing</span>
+      <span class="sb-pip pip-e">3</span>
+    </div>
+    <div class="sb-link" onclick="go('acct',this,'Accounting','Finance')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M12 8c-2.21 0-4 1.34-4 3s1.79 3 4 3 4 1.34 4 3-1.79 3-4 3m0-15v3m0 12v3"/></svg>
+      <span>Accounting</span>
+    </div>
+    <div class="sb-link" onclick="go('hr',this,'HR &amp; Payroll','People')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4" stroke-width="2"/><path stroke-width="2" d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>HR &amp; Payroll</span>
+    </div>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-grplbl">System</div>
+    <div class="sb-link" onclick="go('reports',this,'Reports','Analytics')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      <span>Reports</span>
+      <span class="sb-pip pip-a">NEW</span>
+    </div>
+    <div class="sb-link">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3" stroke-width="2"/></svg>
+      <span>Settings</span>
+    </div>
+  </div>
+
+  <div class="sb-foot">
+    <div class="sb-usercard">
+      <div class="sb-ava">AD</div>
+      <div>
+        <div class="sb-un">Admin User</div>
+        <div class="sb-ur">Super Administrator</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div id="main">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div id="ham-btn" onclick="openSB()">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </div>
+    <div id="pg-title">Dashboard <span>/ Overview</span></div>
+    <div id="tb-clock"></div>
+    <div class="tb-srch">
+      <svg fill="none" stroke="var(--t3)" viewBox="0 0 24 24" width="13" height="13"><circle cx="11" cy="11" r="8" stroke-width="2"/><path stroke-width="2" d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search modules..."/>
+    </div>
+    <div class="tb-btn" style="position:relative">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="15" height="15"><path stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      <div class="tb-dot"></div>
+    </div>
+    <div class="tb-btn">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="8" r="4" stroke-width="2"/><path stroke-width="2" d="M4 20c0-4 3.582-7 8-7s8 3 8 7"/></svg>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ━━━━━━━━━━━━ DASHBOARD ━━━━━━━━━━━━ -->
+    <div class="sec on" id="s-dash">
+
+      <div class="kpis">
+        <div class="kpi v"><div class="kpi-ico">💰</div><div class="kpi-lbl">Total Revenue</div><div class="kpi-num">$284,391</div><div class="kpi-sub up">▲ 12.4% vs last month</div></div>
+        <div class="kpi g"><div class="kpi-ico">📦</div><div class="kpi-lbl">Inventory Value</div><div class="kpi-num">$92,140</div><div class="kpi-sub up">▲ 4.1% restocked</div></div>
+        <div class="kpi r"><div class="kpi-ico">🧾</div><div class="kpi-lbl">Open Invoices</div><div class="kpi-num">47</div><div class="kpi-sub dn">▼ 3 overdue</div></div>
+        <div class="kpi y"><div class="kpi-ico">👥</div><div class="kpi-lbl">Employees</div><div class="kpi-num">138</div><div class="kpi-sub up">▲ 2 new hires</div></div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Monthly Revenue</div><div class="card-link">Export ↗</div></div>
+          <div class="bchart" id="bc-rev" style="height:115px"></div>
+          <div class="bc-xlbls"><span>JUL</span><span>AUG</span><span>SEP</span><span>OCT</span><span>NOV</span><span>DEC</span></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Department Budget Usage</div></div>
+          <div class="prog"><div class="prog-row"><span>Operations</span><span class="pct">78%</span></div><div class="prog-track"><div class="prog-fill" data-w="78" style="background:var(--ac)"></div></div></div>
+          <div class="prog"><div class="prog-row"><span>Sales</span><span class="pct">63%</span></div><div class="prog-track"><div class="prog-fill" data-w="63" style="background:var(--ac2)"></div></div></div>
+          <div class="prog"><div class="prog-row"><span>HR</span><span class="pct">45%</span></div><div class="prog-track"><div class="prog-fill" data-w="45" style="background:var(--ac4)"></div></div></div>
+          <div class="prog"><div class="prog-row"><span>IT &amp; Tech</span><span class="pct">89%</span></div><div class="prog-track"><div class="prog-fill" data-w="89" style="background:var(--ac3)"></div></div></div>
+          <div class="prog"><div class="prog-row"><span>Marketing</span><span class="pct">55%</span></div><div class="prog-track"><div class="prog-fill" data-w="55" style="background:var(--ac)"></div></div></div>
+        </div>
+      </div>
+
+      <div class="g31">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Recent Activity</div><div class="card-link">View all →</div></div>
+          <div class="aitem"><div class="aitem-ic" style="background:var(--ac-g)">🧾</div><div class="aitem-body"><div class="aitem-ttl">Invoice #INV-2891 Generated</div><div class="aitem-sub">Apex Solutions — $4,200</div></div><div class="aitem-time">2m</div></div>
+          <div class="aitem"><div class="aitem-ic" style="background:rgba(0,223,168,.12)">📦</div><div class="aitem-body"><div class="aitem-ttl">Stock Replenishment Order</div><div class="aitem-sub">SKU-0041 — 500 units</div></div><div class="aitem-time">18m</div></div>
+          <div class="aitem"><div class="aitem-ic" style="background:rgba(255,201,71,.12)">👤</div><div class="aitem-body"><div class="aitem-ttl">New Employee Onboarded</div><div class="aitem-sub">Priya Sharma — Engineering</div></div><div class="aitem-time">1h</div></div>
+          <div class="aitem"><div class="aitem-ic" style="background:rgba(255,95,95,.12)">⚠️</div><div class="aitem-body"><div class="aitem-ttl">Invoice Overdue Alert</div><div class="aitem-sub">Zenith Corp — 7 days late</div></div><div class="aitem-time">3h</div></div>
+          <div class="aitem"><div class="aitem-ic" style="background:var(--ac-g)">💳</div><div class="aitem-body"><div class="aitem-ttl">Payment Received</div><div class="aitem-sub">INV-2870 — $8,900 cleared</div></div><div class="aitem-time">5h</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Revenue Split</div></div>
+          <div class="donut-wrap">
+            <svg width="108" height="108" viewBox="0 0 36 36" style="flex-shrink:0">
+              <circle r="15.9" cx="18" cy="18" fill="none" stroke="var(--bg-e)" stroke-width="3.2"/>
+              <circle r="15.9" cx="18" cy="18" fill="none" stroke="var(--ac)"  stroke-width="3.2" stroke-dasharray="40 60"  stroke-dashoffset="25"  transform="rotate(-90 18 18)"/>
+              <circle r="15.9" cx="18" cy="18" fill="none" stroke="var(--ac2)" stroke-width="3.2" stroke-dasharray="28 72"  stroke-dashoffset="-15" transform="rotate(-90 18 18)"/>
+              <circle r="15.9" cx="18" cy="18" fill="none" stroke="var(--ac4)" stroke-width="3.2" stroke-dasharray="20 80"  stroke-dashoffset="-43" transform="rotate(-90 18 18)"/>
+              <circle r="15.9" cx="18" cy="18" fill="none" stroke="var(--ac3)" stroke-width="3.2" stroke-dasharray="12 88"  stroke-dashoffset="-63" transform="rotate(-90 18 18)"/>
+            </svg>
+            <div class="donut-leg">
+              <div class="dleg-item"><div class="dleg-dot" style="background:var(--ac)"></div><span>Products</span><span class="dleg-pct">40%</span></div>
+              <div class="dleg-item"><div class="dleg-dot" style="background:var(--ac2)"></div><span>Services</span><span class="dleg-pct">28%</span></div>
+              <div class="dleg-item"><div class="dleg-dot" style="background:var(--ac4)"></div><span>Subscriptions</span><span class="dleg-pct">20%</span></div>
+              <div class="dleg-item"><div class="dleg-dot" style="background:var(--ac3)"></div><span>Other</span><span class="dleg-pct">12%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ━━━━━━━━━━━━ INVENTORY ━━━━━━━━━━━━ -->
+    <div class="sec" id="s-inv">
+      <div class="kpis">
+        <div class="kpi g"><div class="kpi-ico">📦</div><div class="kpi-lbl">Total SKUs</div><div class="kpi-num">1,284</div><div class="kpi-sub up">▲ 22 added</div></div>
+        <div class="kpi y"><div class="kpi-ico">⚠️</div><div class="kpi-lbl">Low Stock</div><div class="kpi-num">3</div><div class="kpi-sub dn">▼ Reorder needed</div></div>
+        <div class="kpi v"><div class="kpi-ico">🏭</div><div class="kpi-lbl">Warehouses</div><div class="kpi-num">5</div><div class="kpi-sub up">▲ 96% capacity</div></div>
+        <div class="kpi r"><div class="kpi-ico">💵</div><div class="kpi-lbl">Stock Value</div><div class="kpi-num">$92,140</div><div class="kpi-sub up">▲ 4.1%</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">Product Inventory</div>
+          <div style="display:flex;gap:8px"><button class="btn btn-sm">⬇ Export</button><button class="btn btn-pri btn-sm">+ Add Product</button></div>
+        </div>
+        <div class="tscroll">
+          <table>
+            <thead><tr><th>SKU</th><th>Product Name</th><th>Category</th><th>Qty</th><th>Unit Cost</th><th>Total Value</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="hi">SKU-0041</td><td class="hi">Office Desk Pro X200</td><td>Furniture</td><td>145</td><td>$320.00</td><td>$46,400</td><td><span class="badge b-g">In Stock</span></td><td><span class="card-link">Edit</span></td></tr>
+              <tr><td class="hi">SKU-0039</td><td class="hi">Wireless Keyboard MK750</td><td>Electronics</td><td>8</td><td>$89.00</td><td>$712</td><td><span class="badge b-y">Low Stock</span></td><td><span class="card-link">Reorder</span></td></tr>
+              <tr><td class="hi">SKU-0035</td><td class="hi">Ergonomic Chair E3</td><td>Furniture</td><td>0</td><td>$450.00</td><td>—</td><td><span class="badge b-r">Out of Stock</span></td><td><span class="card-link">Reorder</span></td></tr>
+              <tr><td class="hi">SKU-0030</td><td class="hi">USB-C Hub Pro 12-in-1</td><td>Electronics</td><td>230</td><td>$64.00</td><td>$14,720</td><td><span class="badge b-g">In Stock</span></td><td><span class="card-link">Edit</span></td></tr>
+              <tr><td class="hi">SKU-0022</td><td class="hi">Whiteboard 4×8ft</td><td>Office</td><td>3</td><td>$210.00</td><td>$630</td><td><span class="badge b-y">Low Stock</span></td><td><span class="card-link">Reorder</span></td></tr>
+              <tr><td class="hi">SKU-0018</td><td class="hi">Laptop Stand Aluminium</td><td>Accessories</td><td>412</td><td>$74.00</td><td>$30,488</td><td><span class="badge b-g">In Stock</span></td><td><span class="card-link">Edit</span></td></tr>
+              <tr><td class="hi">SKU-0015</td><td class="hi">Monitor 27" 4K UHD</td><td>Electronics</td><td>55</td><td>$540.00</td><td>$29,700</td><td><span class="badge b-g">In Stock</span></td><td><span class="card-link">Edit</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ━━━━━━━━━━━━ SALES ━━━━━━━━━━━━ -->
+    <div class="sec" id="s-sales">
+      <div class="kpis">
+        <div class="kpi v"><div class="kpi-ico">🧾</div><div class="kpi-lbl">Total Invoices</div><div class="kpi-num">312</div><div class="kpi-sub up">▲ 18 this month</div></div>
+        <div class="kpi g"><div class="kpi-ico">✅</div><div class="kpi-lbl">Paid</div><div class="kpi-num">265</div><div class="kpi-sub up">▲ $198,420</div></div>
+        <div class="kpi y"><div class="kpi-ico">⏳</div><div class="kpi-lbl">Pending</div><div class="kpi-num">44</div><div class="kpi-sub dn">▼ $62,000 due</div></div>
+        <div class="kpi r"><div class="kpi-ico">🚨</div><div class="kpi-lbl">Overdue</div><div class="kpi-num">3</div><div class="kpi-sub dn">▼ $23,971</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">Invoice Management</div>
+          <div style="display:flex;gap:8px"><button class="btn btn-sm">Filter</button><button class="btn btn-pri btn-sm">+ New Invoice</button></div>
+        </div>
+        <div class="tscroll">
+          <table>
+            <thead><tr><th>Invoice #</th><th>Client</th><th>Issue Date</th><th>Due Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="hi">INV-2891</td><td class="hi">Apex Solutions</td><td>Feb 18, 2026</td><td>Mar 18, 2026</td><td>$4,200</td><td><span class="badge b-y">Pending</span></td><td><span class="card-link">Send</span></td></tr>
+              <tr><td class="hi">INV-2890</td><td class="hi">TechVenture Ltd</td><td>Feb 15, 2026</td><td>Mar 15, 2026</td><td>$12,500</td><td><span class="badge b-g">Paid</span></td><td><span class="card-link">View</span></td></tr>
+              <tr><td class="hi">INV-2885</td><td class="hi">Zenith Corp</td><td>Feb 01, 2026</td><td>Feb 13, 2026</td><td>$8,900</td><td><span class="badge b-r">Overdue</span></td><td><span class="card-link">Remind</span></td></tr>
+              <tr><td class="hi">INV-2880</td><td class="hi">BlueWave Retail</td><td>Jan 28, 2026</td><td>Feb 28, 2026</td><td>$3,750</td><td><span class="badge b-g">Paid</span></td><td><span class="card-link">View</span></td></tr>
+              <tr><td class="hi">INV-2875</td><td class="hi">Nova Dynamics</td><td>Jan 20, 2026</td><td>Feb 20, 2026</td><td>$19,100</td><td><span class="badge b-y">Pending</span></td><td><span class="card-link">Send</span></td></tr>
+              <tr><td class="hi">INV-2870</td><td class="hi">Coastal Partners</td><td>Jan 10, 2026</td><td>Feb 10, 2026</td><td>$6,440</td><td><span class="badge b-r">Overdue</span></td><td><span class="card-link">Remind</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ━━━━━━━━━━━━ ACCOUNTING ━━━━━━━━━━━━ -->
+    <div class="sec" id="s-acct">
+      <div class="kpis">
+        <div class="kpi g"><div class="kpi-ico">📈</div><div class="kpi-lbl">Total Income</div><div class="kpi-num">$284,391</div><div class="kpi-sub up">▲ 12.4%</div></div>
+        <div class="kpi r"><div class="kpi-ico">📉</div><div class="kpi-lbl">Total Expenses</div><div class="kpi-num">$176,200</div><div class="kpi-sub dn">▼ 5.2%</div></div>
+        <div class="kpi v"><div class="kpi-ico">💎</div><div class="kpi-lbl">Net Profit</div><div class="kpi-num">$108,191</div><div class="kpi-sub up">▲ 38% margin</div></div>
+        <div class="kpi y"><div class="kpi-ico">🏦</div><div class="kpi-lbl">Cash Balance</div><div class="kpi-num">$341,002</div><div class="kpi-sub up">▲ Updated</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Expense Breakdown</div></div>
+          <div class="prog"><div class="prog-row"><span>Salaries &amp; Payroll</span><span class="pct">$98,000</span></div><div class="prog-track"><div class="prog-fill" data-w="56" style="background:var(--ac)"></div></div></div>
+          <div class="prog"><div class="prog-row"><span>Inventory Costs</span><span class="pct">$31,200</span></div><div class="prog-track"><div class="prog-fill" data-w="18" style="background:var(--ac2)"></div></div></div>
+          <div class="prog"><div class="prog-row"><span>Rent &amp; Utilities</span><span class="pct">$24,500</span></div><div class="prog-track"><div class="prog-fill" data-w="14" style="background:var(--ac4)"></div></div></div>
+          <div class="prog"><div class="prog-row"><span>Marketing</span><span class="pct">$14,700</span></div><div class="prog-track"><div class="prog-fill" data-w="8" style="background:var(--ac3)"></div></div></div>
+          <div class="prog"><div class="prog-row"><span>Misc. Expenses</span><span class="pct">$7,800</span></div><div class="prog-track"><div class="prog-fill" data-w="4" style="background:var(--t2)"></div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Recent Transactions</div><div class="card-link">Full Ledger →</div></div>
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Type</th></tr></thead>
+            <tbody>
+              <tr><td>Feb 19</td><td class="hi">Payment INV-2890</td><td class="pos">+$12,500</td><td><span class="badge b-g">Income</span></td></tr>
+              <tr><td>Feb 18</td><td class="hi">Monthly SaaS Subs</td><td class="neg">-$2,200</td><td><span class="badge b-r">Expense</span></td></tr>
+              <tr><td>Feb 17</td><td class="hi">Office Supplies</td><td class="neg">-$840</td><td><span class="badge b-r">Expense</span></td></tr>
+              <tr><td>Feb 15</td><td class="hi">Service Contract SC-099</td><td class="pos">+$6,800</td><td><span class="badge b-g">Income</span></td></tr>
+              <tr><td>Feb 13</td><td class="hi">Payroll Feb Week 2</td><td class="neg">-$24,500</td><td><span class="badge b-r">Expense</span></td></tr>
+              <tr><td>Feb 10</td><td class="hi">Product Sales Batch</td><td class="pos">+$18,400</td><td><span class="badge b-g">Income</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ━━━━━━━━━━━━ HR ━━━━━━━━━━━━ -->
+    <div class="sec" id="s-hr">
+      <div class="kpis">
+        <div class="kpi v"><div class="kpi-ico">👥</div><div class="kpi-lbl">Total Employees</div><div class="kpi-num">138</div><div class="kpi-sub up">▲ 2 this month</div></div>
+        <div class="kpi g"><div class="kpi-ico">✅</div><div class="kpi-lbl">On Payroll</div><div class="kpi-num">132</div><div class="kpi-sub up">▲ Active</div></div>
+        <div class="kpi y"><div class="kpi-ico">📅</div><div class="kpi-lbl">On Leave</div><div class="kpi-num">6</div><div class="kpi-sub dn">▼ Approved</div></div>
+        <div class="kpi r"><div class="kpi-ico">💰</div><div class="kpi-lbl">Monthly Payroll</div><div class="kpi-num">$98,000</div><div class="kpi-sub up">▲ Feb 2026</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">Employee Directory</div>
+            <button class="btn btn-pri btn-sm">+ Add Employee</button>
+          </div>
+          <table>
+            <thead><tr><th>Name</th><th>Department</th><th>Role</th><th>Status</th><th>Salary/mo</th></tr></thead>
+            <tbody>
+              <tr><td class="hi">Priya Sharma</td><td>Engineering</td><td>Dev Lead</td><td><span class="badge b-g">Active</span></td><td>$9,800</td></tr>
+              <tr><td class="hi">Marcus Lee</td><td>Sales</td><td>AE Manager</td><td><span class="badge b-g">Active</span></td><td>$7,200</td></tr>
+              <tr><td class="hi">Fatima Al-Zahri</td><td>Finance</td><td>CFO</td><td><span class="badge b-g">Active</span></td><td>$14,000</td></tr>
+              <tr><td class="hi">David Osei</td><td>HR</td><td>HR Director</td><td><span class="badge b-y">On Leave</span></td><td>$8,500</td></tr>
+              <tr><td class="hi">Linda Park</td><td>Marketing</td><td>CMO</td><td><span class="badge b-g">Active</span></td><td>$11,000</td></tr>
+              <tr><td class="hi">James Okafor</td><td>Operations</td><td>COO</td><td><span class="badge b-g">Active</span></td><td>$13,200</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Dept. Headcount</div></div>
+          <div class="bchart" id="bc-hr" style="height:140px"></div>
+          <div class="bc-xlbls"><span>ENG</span><span>SALES</span><span>OPS</span><span>HR</span><span>MKT</span><span>FIN</span></div>
+          <div class="spills" style="margin-top:14px">
+            <div class="spill"><div class="spill-v" style="color:var(--ac)">96%</div><div class="spill-l">Retention</div></div>
+            <div class="spill"><div class="spill-v" style="color:var(--ac2)">4.6</div><div class="spill-l">Avg Score</div></div>
+            <div class="spill"><div class="spill-v" style="color:var(--ac4)">2</div><div class="spill-l">Open Roles</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ━━━━━━━━━━━━ REPORTS ━━━━━━━━━━━━ -->
+    <div class="sec" id="s-reports">
+      <div class="kpis">
+        <div class="kpi v"><div class="kpi-ico">📊</div><div class="kpi-lbl">Reports Generated</div><div class="kpi-num">84</div><div class="kpi-sub up">▲ 12 this month</div></div>
+        <div class="kpi g"><div class="kpi-ico">📁</div><div class="kpi-lbl">Exported Files</div><div class="kpi-num">231</div><div class="kpi-sub up">▲ CSV, PDF, XLSX</div></div>
+        <div class="kpi y"><div class="kpi-ico">📅</div><div class="kpi-lbl">Scheduled Reports</div><div class="kpi-num">7</div><div class="kpi-sub up">▲ Auto-send on</div></div>
+        <div class="kpi r"><div class="kpi-ico">🔔</div><div class="kpi-lbl">Alerts Triggered</div><div class="kpi-num">14</div><div class="kpi-sub dn">▼ 3 critical</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Q1 2026 Revenue vs Expenses</div></div>
+          <div class="bchart" id="bc-rep" style="height:130px"></div>
+          <div class="bc-xlbls"><span>JAN</span><span>FEB</span><span>MAR</span><span>APR</span><span>MAY</span><span>JUN</span></div>
+          <div style="display:flex;gap:14px;margin-top:10px;font-size:12px">
+            <span style="display:flex;align-items:center;gap:5px;color:var(--t2)"><span style="width:10px;height:10px;border-radius:3px;background:var(--ac);display:inline-block"></span>Revenue</span>
+            <span style="display:flex;align-items:center;gap:5px;color:var(--t2)"><span style="width:10px;height:10px;border-radius:3px;background:var(--ac3);display:inline-block"></span>Expenses</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Available Reports</div><div class="card-link">Schedule →</div></div>
+          <table>
+            <thead><tr><th>Report Name</th><th>Module</th><th>Last Run</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="hi">Monthly P&amp;L</td><td>Accounting</td><td>Feb 1</td><td><span class="card-link">Run</span></td></tr>
+              <tr><td class="hi">Stock Summary</td><td>Inventory</td><td>Feb 18</td><td><span class="card-link">Run</span></td></tr>
+              <tr><td class="hi">Payroll Summary</td><td>HR</td><td>Feb 13</td><td><span class="card-link">Run</span></td></tr>
+              <tr><td class="hi">Sales Pipeline</td><td>Sales</td><td>Feb 19</td><td><span class="card-link">Run</span></td></tr>
+              <tr><td class="hi">Overdue Invoices</td><td>Sales</td><td>Today</td><td><span class="card-link">Run</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+(function(){
+  // ── Clock ──
+  function tick(){
+    var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';
+    h=h%12||12; m=m<10?'0'+m:m;
+    var el=document.getElementById('tb-clock');
+    if(el) el.textContent=D[d.getDay()]+' '+M[d.getMonth()]+' '+d.getDate()+' · '+h+':'+m+' '+ap;
+  }
+  tick(); setInterval(tick,30000);
+
+  // ── Navigation ──
+  window.go=function(id,el,title,sub){
+    document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('on');});
+    document.querySelectorAll('.sb-link').forEach(function(n){n.classList.remove('active');});
+    var sec=document.getElementById('s-'+id);
+    if(sec) sec.classList.add('on');
+    el.classList.add('active');
+    var pt=document.getElementById('pg-title');
+    if(pt) pt.innerHTML=title+'<span>/ '+sub+'</span>';
+    setTimeout(function(){
+      animateProgs();
+      if(id==='dash')    drawBars('bc-rev',[42,38,51,47,62,74],'vc');
+      if(id==='hr')      drawBars('bc-hr',[38,28,24,14,18,16],'gc');
+      if(id==='reports') drawBars('bc-rep',[55,62,48,70,65,80],'vc');
+    },60);
+    closeSB();
+  };
+
+  // ── Mobile sidebar ──
+  window.openSB=function(){
+    document.getElementById('sb').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+  };
+  window.closeSB=function(){
+    document.getElementById('sb').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  };
+
+  // ── Bar charts ──
+  function drawBars(id,data,cls){
+    var el=document.getElementById(id); if(!el) return;
+    var max=Math.max.apply(null,data);
+    el.innerHTML='';
+    data.forEach(function(v){
+      var col=document.createElement('div'); col.className='bc-col';
+      var bar=document.createElement('div'); bar.className='bc-bar '+cls;
+      bar.style.height='0'; bar.style.transition='none';
+      col.appendChild(bar); el.appendChild(col);
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          bar.style.transition='height .7s cubic-bezier(.34,1.2,.64,1)';
+          bar.style.height=Math.round(v/max*100)+'%';
+        });
+      });
+    });
+  }
+
+  // ── Progress bars ──
+  function animateProgs(){
+    document.querySelectorAll('.sec.on .prog-fill').forEach(function(f){
+      var w=f.getAttribute('data-w');
+      if(w){ f.style.width=w+'%'; }
+    });
+  }
+
+  // ── Init ──
+  drawBars('bc-rev',[42,38,51,47,62,74],'vc');
+  setTimeout(animateProgs,250);
+})();
+</script>
+</body>
+</html>
